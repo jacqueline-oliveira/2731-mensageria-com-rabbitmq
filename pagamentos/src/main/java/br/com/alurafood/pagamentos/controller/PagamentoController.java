@@ -52,6 +52,7 @@ public class PagamentoController {
     @PutMapping("/{id}")
     public ResponseEntity<PagamentoDto> atualizar(@PathVariable @NotNull Long id, @RequestBody @Valid PagamentoDto dto) {
         PagamentoDto atualizado = service.atualizarPagamento(id, dto);
+        rabbitTemplate.convertAndSend("pagamentos.ex","", atualizado);
         return ResponseEntity.ok(atualizado);
     }
 
@@ -65,6 +66,7 @@ public class PagamentoController {
     @CircuitBreaker(name = "atualizaPedido", fallbackMethod = "pagamentoAutorizadoComIntegracaoPendente")
     public void confirmarPagamento(@PathVariable @NotNull Long id){
         service.confirmarPagamento(id);
+
     }
 
     public void pagamentoAutorizadoComIntegracaoPendente(Long id, Exception e){
